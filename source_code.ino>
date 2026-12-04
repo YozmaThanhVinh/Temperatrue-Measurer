@@ -1,0 +1,52 @@
+#include <DHT.h>// khai báo thư viện DHT cho phép ESP 32 tương tác với cảm biến DHT
+#define  DHTTYPE DHT22// Cấu hình chân và loại cảm biến
+#define DATA_OUTPUT 4
+// Cấu hình chân các LED cho 3 mức nhiệt độ
+
+   
+  
+#define LED_GREEN 17  // Dưới 25°C (Mát / Bình thường)
+#define LED_YELLOW 14   // Từ 25°C đến 32°C (Ấm / Trung bình)
+#define LED_RED 16   // Trên 32°C (Nóng / Cảnh báo)
+
+DHT dht (DATA_OUTPUT, DHTTYPE);
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+  pinMode(DATA_OUTPUT, INPUT);// Cấu hình các chân trong ESP 32
+  pinMode(LED_RED, OUTPUT);
+  pinMode(LED_GREEN, OUTPUT);
+  pinMode(LED_YELLOW,OUTPUT);
+
+  
+}
+
+void loop() {
+  double temp = dht.readTemperature();
+  if (isnan(temp)) {
+    Serial.println("Loi cam bien!");
+    return;
+  }
+
+  Serial.print("Nhiet do: ");
+  Serial.println(temp);
+  if (temp < 25){// Với mỗi mức nhiệt độ khác nhau thì đèn sẽ hiện ở các mức khác nhau
+    digitalWrite(LED_GREEN, HIGH);// Nhiệt độ dưới 25 độ thì bật đèn xanh
+    digitalWrite(LED_RED, LOW);
+    digitalWrite(LED_YELLOW, LOW);
+  
+}
+  else if ((temp >= 25) && (temp < 32)){
+    digitalWrite(LED_GREEN, LOW);// Nhiệt độ ở khoảng từ 25-32 độ thì bật đèn vàng
+    digitalWrite(LED_RED, LOW);
+    digitalWrite(LED_YELLOW, HIGH);
+  
+}
+  else if (temp >= 32){
+    digitalWrite(LED_GREEN, LOW);// Nhiệt đồ từ 32 độ trở nên thì bật đèn đỏ
+    digitalWrite(LED_RED, HIGH);
+    digitalWrite(LED_YELLOW, LOW);
+}
+delay (2000);
+}
